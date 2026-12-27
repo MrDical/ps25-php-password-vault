@@ -2,15 +2,14 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/classes/Encryptor.php';
-
-$sampleKey = Encryptor::generateVaultKey(32);
-$encryptedKey = Encryptor::encrypt($sampleKey, 'TestPassword123!');
-$decryptedKey = Encryptor::decrypt($encryptedKey, 'TestPassword123!');
-$reEncryptedKey = Encryptor::reEncryptKey($encryptedKey, 'TestPassword123!', 'NewPassword456!');
-$decryptedAfterChange = Encryptor::decrypt($reEncryptedKey, 'NewPassword456!');
+require_once __DIR__ . '/config/bootstrap.php';
 
 header('Content-Type: text/plain; charset=utf-8');
-echo "Stage 1: OOP Password Vault skeleton OK\n";
-echo "Key match after decrypt: " . ($sampleKey === $decryptedKey ? 'YES' : 'NO') . "\n";
-echo "Key preserved after password change: " . ($sampleKey === $decryptedAfterChange ? 'YES' : 'NO') . "\n";
+
+if (empty($_SESSION['user'])) {
+    echo "Guest mode. Go to /login.php or /register.php\n";
+    exit;
+}
+
+echo "Logged in as: " . $_SESSION['user']['username'] . "\n";
+echo "Vault key loaded (length): " . strlen($_SESSION['user']['vault_key']) . "\n";
